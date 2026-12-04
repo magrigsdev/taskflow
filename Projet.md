@@ -3,7 +3,7 @@
 ## Backlog
 | ID | Points | Statut |
 |----|--------|--------|
-| US1 | 1 | En cours |
+| US1 | 2 | Terminé |
 | US2 | ? | À faire |
 | US3 | ? | À faire |
 | US4 | ? | À faire |
