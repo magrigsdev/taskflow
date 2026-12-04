@@ -6,12 +6,12 @@
 | US1 | 2 | Terminé |
 | US2 | 3 | Terminé |
 | US3 | 3 | Terminé |
-| US4 | 3 | À faire |
-| US5 | ? | À faire |
-| US6 | ? | À faire |
-| US7 | ? | À faire |
-| US8 | ? | À faire |
-| US9 | ? | À faire |
+| US4 | 1 | Terminé |
+| US5 | 3 | Terminé |
+| US6 | 2 | Terminé |
+| US7 | 3 | Terminé |
+| US8 | 2 | Terminé |
+| US9 | 2 | Terminé |
 | US10 | ? | À faire |
 | US11 | ? | À faire |
 | US12 | ? | À faire |
@@ -26,7 +26,7 @@
 
 ## Points terminés par sprint
 Sprint 0 : Terminé
-Sprint 1 : Terminé / Sprint 2 : Terminé / Sprint 3 : ? / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
+Sprint 1 : Terminé / Sprint 2 : Terminé / Sprint 3 : Terminé / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
 
 ## Vélocité
 - Vélocité moyenne des sprints 1 à 4 : ? points / sprint

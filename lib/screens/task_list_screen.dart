@@ -28,6 +28,13 @@ class TaskListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
+    if (provider.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('TaskFlow')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final tasks = provider.tasks;
 
     return Scaffold(
