@@ -1,88 +1,95 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../models/task.dart';
+import '../providers/task_provider.dart';
+import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
 import 'task_form_screen.dart';
 
-// Écran principal qui affiche la liste des tâches.
-class TaskListScreen extends StatefulWidget {
+class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  @override
-  State<TaskListScreen> createState() => _TaskListScreenState();
-}
-
-class _TaskListScreenState extends State<TaskListScreen> {
-  // Données temporaires pour vérifier l’affichage.
-  final List<Task> _tasks = [
-    Task(
-      id: '1',
-      title: 'Maquetter les écrans',
-      priority: Priority.high,
-      dueDate: DateTime(2026, 12, 1),
-    ),
-    Task(
-      id: '2',
-      title: "Développer l'interface utilisateur",
-      priority: Priority.medium,
-      dueDate: DateTime(2026, 12, 15),
-    ),
-    Task(
-      id: '3',
-      title: 'Rédiger la documentation',
-      priority: Priority.low,
-      dueDate: DateTime(2026, 12, 30),
-    ),
-  ];
-
-  Future<void> _openTaskForm({Task? task}) async {
+  Future<void> _openTaskForm(BuildContext context, {Task? task}) async {
     final savedTask = await Navigator.push<Task>(
       context,
       MaterialPageRoute<Task>(builder: (context) => TaskFormScreen(task: task)),
     );
-    if (!mounted || savedTask == null) return;
+    if (!context.mounted || savedTask == null) return;
 
+    final provider = context.read<TaskProvider>();
     if (task == null) {
-      setState(() => _tasks.add(savedTask));
-      return;
+      provider.add(savedTask);
+    } else {
+      provider.update(savedTask);
     }
-
-    final index = _tasks.indexWhere((item) => item.id == task.id);
-    if (index == -1) return;
-    setState(() => _tasks[index] = savedTask);
-  }
-
-  void _deleteTask(Task task) {
-    setState(() => _tasks.removeWhere((item) => item.id == task.id));
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Tâche supprimée')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TaskProvider>();
+    final tasks = provider.tasks;
+
     return Scaffold(
       appBar: AppBar(title: const Text('TaskFlow')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openTaskForm(),
+        onPressed: () => _openTaskForm(context),
         tooltip: 'Ajouter une tâche',
         child: const Icon(Icons.add),
       ),
-      body: _tasks.isEmpty
-          ? const Center(child: Text('Aucune tâche pour le moment'))
-          : ListView.builder(
-              itemCount: _tasks.length,
-              itemBuilder: (context, index) {
-                final task = _tasks[index];
-                return Dismissible(
-                  key: ValueKey(task.id),
-                  onDismissed: (_) => _deleteTask(task),
-                  child: InkWell(
-                    onTap: () => _openTaskForm(task: task),
-                    child: TaskTile(task: task),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProgressHeader(
+            doneCount: provider.doneCount,
+            totalCount: provider.allTasks.length,
+            progress: provider.progress,
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                for (final status in <TaskStatus?>[null, ...TaskStatus.values])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(status?.label ?? 'Toutes'),
+                      selected: provider.filter == status,
+                      onSelected: (_) =>
+                          context.read<TaskProvider>().setFilter(status),
+                    ),
                   ),
-                );
-              },
+              ],
             ),
+          ),
+          Expanded(
+            child: tasks.isEmpty
+                ? const Center(child: Text('Aucune tâche pour le moment'))
+                : ListView.builder(
+                    itemCount: tasks.length,
+                    itemBuilder: (context, index) {
+                      final task = tasks[index];
+                      return Dismissible(
+                        key: ValueKey(task.id),
+                        onDismissed: (_) {
+                          context.read<TaskProvider>().remove(task.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Tâche supprimée')),
+                          );
+                        },
+                        child: TaskTile(
+                          task: task,
+                          onTap: () => _openTaskForm(context, task: task),
+                          onNextStatus: () =>
+                              context.read<TaskProvider>().changeStatus(task),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
