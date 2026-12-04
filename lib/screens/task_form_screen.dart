@@ -14,6 +14,7 @@ class TaskFormScreen extends StatefulWidget {
 class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
   late Priority _priority;
   late DateTime _dueDate;
 
@@ -21,6 +22,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.task?.title ?? '');
+    _descriptionController = TextEditingController(
+      text: widget.task?.description ?? '',
+    );
     _priority = widget.task?.priority ?? Priority.medium;
     _dueDate = widget.task?.dueDate ?? DateTime.now();
   }
@@ -28,6 +32,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   void dispose() {
     _titleController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -50,7 +55,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         id: widget.task?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
         title: _titleController.text.trim(),
         priority: _priority,
-        description: widget.task?.description ?? '',
+        description: _descriptionController.text.trim(),
         status: widget.task?.status ?? TaskStatus.todo,
         dueDate: _dueDate,
       ),
@@ -69,8 +74,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
             children: [
               TextFormField(
                 controller: _titleController,
@@ -78,6 +82,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Saisissez un titre'
                     : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(labelText: 'Description'),
+                minLines: 3,
+                maxLines: 5,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<Priority>(

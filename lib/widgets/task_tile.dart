@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
+import 'priority_dot.dart';
 
 class TaskTile extends StatelessWidget {
   const TaskTile({
@@ -15,20 +16,12 @@ class TaskTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onNextStatus;
 
-  Color _getPriorityColor() {
-    return switch (task.priority) {
-      Priority.low => Colors.green,
-      Priority.medium => Colors.orange,
-      Priority.high => Colors.red,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final dueDate = DateFormat('dd/MM/yyyy').format(task.dueDate.toLocal());
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(radius: 8, backgroundColor: _getPriorityColor()),
+      leading: PriorityDot(task: task),
       title: Text(
         task.title,
         style: TextStyle(
@@ -39,7 +32,9 @@ class TaskTile extends StatelessWidget {
       ),
       subtitle: Text(
         '${task.status.label} : échéance $dueDate',
-        style: task.isOverdue ? const TextStyle(color: Colors.red) : null,
+        style: task.isOverdue
+            ? TextStyle(color: Theme.of(context).colorScheme.error)
+            : null,
       ),
       trailing: IconButton(
         icon: const Icon(Icons.sync),

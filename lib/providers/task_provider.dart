@@ -21,6 +21,11 @@ class TaskProvider extends ChangeNotifier {
     return List.unmodifiable(_tasks.where((task) => task.status == filter));
   }
 
+  Task? findById(String id) {
+    final index = _tasks.indexWhere((task) => task.id == id);
+    return index == -1 ? null : _tasks[index];
+  }
+
   int get doneCount =>
       _tasks.where((task) => task.status == TaskStatus.done).length;
 

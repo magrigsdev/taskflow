@@ -5,24 +5,15 @@ import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
-import 'task_form_screen.dart';
+import '../app_routes.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  Future<void> _openTaskForm(BuildContext context, {Task? task}) async {
-    final savedTask = await Navigator.push<Task>(
-      context,
-      MaterialPageRoute<Task>(builder: (context) => TaskFormScreen(task: task)),
-    );
+  Future<void> _openTaskForm(BuildContext context) async {
+    final savedTask = await Navigator.pushNamed<Task>(context, AppRoutes.form);
     if (!context.mounted || savedTask == null) return;
-
-    final provider = context.read<TaskProvider>();
-    if (task == null) {
-      provider.add(savedTask);
-    } else {
-      provider.update(savedTask);
-    }
+    context.read<TaskProvider>().add(savedTask);
   }
 
   @override
@@ -38,7 +29,17 @@ class TaskListScreen extends StatelessWidget {
     final tasks = provider.tasks;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('TaskFlow')),
+      appBar: AppBar(
+        title: const Text('TaskFlow'),
+        actions: [
+          IconButton(
+            tooltip: 'Paramètres',
+            icon: const Icon(Icons.settings),
+            onPressed: () =>
+                Navigator.pushNamed<void>(context, AppRoutes.settings),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openTaskForm(context),
         tooltip: 'Ajouter une tâche',
@@ -87,7 +88,11 @@ class TaskListScreen extends StatelessWidget {
                         },
                         child: TaskTile(
                           task: task,
-                          onTap: () => _openTaskForm(context, task: task),
+                          onTap: () => Navigator.pushNamed<void>(
+                            context,
+                            AppRoutes.detail,
+                            arguments: task.id,
+                          ),
                           onNextStatus: () =>
                               context.read<TaskProvider>().changeStatus(task),
                         ),
