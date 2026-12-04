@@ -4,8 +4,8 @@
 | ID | Points | Statut |
 |----|--------|--------|
 | US1 | 2 | Terminé |
-| US2 | ? | À faire |
-| US3 | ? | À faire |
+| US2 | 3 | En cours |
+| US3 | 3 | À faire |
 | US4 | ? | À faire |
 | US5 | ? | À faire |
 | US6 | ? | À faire |
@@ -25,7 +25,8 @@
 - Terminé : 
 
 ## Points terminés par sprint
-Sprint 1 : ? / Sprint 2 : ? / Sprint 3 : ? / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
+Sprint 0 : Terminé
+Sprint 1 : Terminé / Sprint 2 : ? / Sprint 3 : ? / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
 
 ## Vélocité
 - Vélocité moyenne des sprints 1 à 4 : ? points / sprint
